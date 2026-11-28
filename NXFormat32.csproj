@@ -4,10 +4,6 @@
     <OutputType>WinExe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.1</Version>
   </PropertyGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="WindowsUI.ps1" />
-  </ItemGroup>
 </Project>

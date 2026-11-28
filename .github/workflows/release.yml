@@ -3,7 +3,7 @@ name: Build NXFormat32
 on:
   push:
     branches: [main]
-    tags: ['v1.0.0']
+    tags: ['v1.0.1']
   workflow_dispatch:
 
 permissions:
@@ -17,8 +17,10 @@ jobs:
         include:
           - runner: windows-latest
             rid: win-x64
+            arch: x64
           - runner: windows-latest
             rid: win-arm64
+            arch: arm64
           - runner: macos-15
             rid: osx-arm64
           - runner: macos-15-intel
@@ -27,18 +29,33 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-dotnet@v5
+        if: runner.os == 'macOS'
         with:
           dotnet-version: '10.0.x'
-      - name: Verify FAT32 metadata
+      - name: Verify macOS FAT32 metadata
+        if: runner.os == 'macOS'
         run: dotnet run -c Release -- --self-test
-      - name: Publish standalone binary
+      - name: Publish macOS binary
+        if: runner.os == 'macOS'
         run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
-      - name: Package Windows executable
+      - name: Test native FAT32 metadata
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          cmd.exe /d /c windows\build.cmd x64 test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $test = Start-Process dist/native-x64-test/NXFormat32.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($test.ExitCode -ne 0) { exit $test.ExitCode }
+      - name: Build and package Windows executable
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          cmd.exe /d /c windows\build.cmd ${{ matrix.arch }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-Item dist/native-${{ matrix.arch }}/NXFormat32.exe
+          if ($exe.Length -gt 256KB) { throw "O executável ultrapassou 256 KiB." }
           New-Item -ItemType Directory -Path assets
-          Copy-Item publish/NXFormat32.exe assets/NXFormat32-${{ matrix.rid }}.exe
+          Copy-Item $exe.FullName assets/NXFormat32-${{ matrix.rid }}.exe
       - name: Package macOS application
         if: runner.os == 'macOS'
         shell: bash
@@ -52,21 +69,21 @@ jobs:
           codesign --verify --strict NXFormat32.app
           NXFormat32.app/Contents/MacOS/NXFormat32 --self-test
           ditto -c -k --keepParent NXFormat32.app assets/NXFormat32-${{ matrix.rid }}.zip
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.rid }}
           path: assets/
           if-no-files-found: error
 
   release:
-    if: github.ref == 'refs/tags/v1.0.0'
+    if: github.ref == 'refs/tags/v1.0.1'
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           path: assets
           merge-multiple: true
@@ -75,4 +92,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum assets/NXFormat32-* | sed 's|  assets/|  |' > assets/SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "NXFormat32 1.0.0" --notes-file RELEASE_NOTES.md
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "NXFormat32 1.0.1" --notes-file RELEASE_NOTES.md

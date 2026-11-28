@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Reflection;
 using System.Text;
 using System.Text.Json;
 
@@ -29,23 +27,17 @@ internal static class Program
             {
                 var card = JsonSerializer.Deserialize<Device>(Convert.FromBase64String(token)) ??
                     throw new IOException("Nenhum cartão selecionado.");
-                if (OperatingSystem.IsWindows())
-                    WindowsDisks.Format(card, cluster);
-                else if (OperatingSystem.IsMacOS())
-                    MacDisks.Format(card, cluster);
-                else
+                if (!OperatingSystem.IsMacOS())
                     return 1;
+                MacDisks.Format(card, cluster);
                 return 0;
             }
 
             if (args.Length != 0)
                 return 1;
-            if (OperatingSystem.IsWindows())
-                OpenWindows();
-            else if (OperatingSystem.IsMacOS())
-                OpenMac();
-            else
+            if (!OperatingSystem.IsMacOS())
                 return 1;
+            OpenMac();
             return 0;
         }
         catch (Exception error)
@@ -59,18 +51,6 @@ internal static class Program
     private static string Executable => Environment.ProcessPath!;
     private static string? ManagedEntry => Path.GetFileNameWithoutExtension(Executable)
         .Equals("dotnet", StringComparison.OrdinalIgnoreCase) ? Path.Combine(AppContext.BaseDirectory, "NXFormat32.dll") : null;
-
-    private static void OpenWindows()
-    {
-        using var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("NXFormat32.WindowsUI.ps1")!;
-        using var reader = new StreamReader(resource);
-        Environment.SetEnvironmentVariable("NXFORMAT_EXE", Executable);
-        Environment.SetEnvironmentVariable("NXFORMAT_DLL", ManagedEntry);
-        Environment.SetEnvironmentVariable("NXFORMAT_HELP", Help);
-        Environment.SetEnvironmentVariable("NXFORMAT_CREDITS", Credits);
-        try { WindowsDisks.RunScript(WindowsDisks.Discovery + "\n" + reader.ReadToEnd()); }
-        catch (Exception error) { MessageBox(IntPtr.Zero, error.Message, "NXFormat32", 0x10); }
-    }
 
     private static void OpenMac()
     {
@@ -172,8 +152,4 @@ internal static class Program
         SystemCommand.Run("/usr/bin/osascript", ["-e", script, "--", .. arguments]).Trim();
 
     private static string Quote(string argument) => "'" + argument.Replace("'", "'\\''") + "'";
-
-    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "MessageBoxW",
-        CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-    private static extern int MessageBox(IntPtr window, string text, string caption, uint type);
 }
