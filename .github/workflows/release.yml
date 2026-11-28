@@ -1,0 +1,78 @@
+name: Build NXFormat32
+
+on:
+  push:
+    branches: [main]
+    tags: ['v1.0.0']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            rid: win-x64
+          - runner: windows-latest
+            rid: win-arm64
+          - runner: macos-15
+            rid: osx-arm64
+          - runner: macos-15-intel
+            rid: osx-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify FAT32 metadata
+        run: dotnet run -c Release -- --self-test
+      - name: Publish standalone binary
+        run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -o publish
+      - name: Package Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path assets
+          Copy-Item publish/NXFormat32.exe assets/NXFormat32-${{ matrix.rid }}.exe
+      - name: Package macOS application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p assets NXFormat32.app/Contents/MacOS
+          cp packaging/Info.plist NXFormat32.app/Contents/Info.plist
+          cp publish/NXFormat32 NXFormat32.app/Contents/MacOS/
+          chmod +x NXFormat32.app/Contents/MacOS/NXFormat32
+          plutil -lint NXFormat32.app/Contents/Info.plist
+          codesign --force --sign - NXFormat32.app
+          codesign --verify --strict NXFormat32.app
+          NXFormat32.app/Contents/MacOS/NXFormat32 --self-test
+          ditto -c -k --keepParent NXFormat32.app assets/NXFormat32-${{ matrix.rid }}.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.rid }}
+          path: assets/
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/tags/v1.0.0'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum assets/NXFormat32-* | sed 's|  assets/|  |' > assets/SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "NXFormat32 1.0.0" --notes-file RELEASE_NOTES.md
