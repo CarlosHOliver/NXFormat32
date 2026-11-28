@@ -19,7 +19,7 @@ if /i "%~2"=="test" set "NXFORMAT_OUTPUT=%NXFORMAT_OUTPUT%-test"
 if not exist "%NXFORMAT_OUTPUT%" mkdir "%NXFORMAT_OUTPUT%"
 cl /nologo /std:c++20 /utf-8 /O1 /GL /MT /EHsc /W4 /DUNICODE /D_UNICODE /DNOMINMAX /D_WIN32_WINNT=0x0A00 ^
   /Fo"%NXFORMAT_OUTPUT%\main.obj" /Fe"%NXFORMAT_OUTPUT%\NXFormat32.exe" "%~dp0main.cpp" ^
-  /link /SUBSYSTEM:WINDOWS /LTCG /OPT:REF /OPT:ICF ^
+  /link /SUBSYSTEM:WINDOWS /MANIFEST:EMBED /LTCG /OPT:REF /OPT:ICF ^
   /MANIFESTUAC:"level='%NXFORMAT_LEVEL%' uiAccess='false'" ^
   /MANIFESTDEPENDENCY:"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'" ^
   user32.lib gdi32.lib comctl32.lib shell32.lib
