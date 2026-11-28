@@ -1,9 +1,37 @@
 ## NXFormat32 1.0.0
 
-- Formatação rápida de cartões microSD em FAT32, inclusive acima de 32 GB.
-- Clusters de 32 KiB ou 64 KiB, com detalhes no botão [?].
-- Confirmação de apagamento com identificação do cartão.
-- Executáveis portáteis para Windows x64 e ARM64 e aplicativos para macOS Intel e Apple Silicon.
-- Licença MIT. Projeto de Carlos Henrique ([CarlosHOliver](https://github.com/CarlosHOliver)).
+Primeira versão do formatador portátil de microSD em FAT32 para Windows e macOS. O aplicativo inclui seu runtime e foi desenvolvido por Carlos Henrique ([CarlosHOliver](https://github.com/CarlosHOliver)), sob a licença MIT.
 
-Escolha o arquivo para sua arquitetura. No macOS, extraia o ZIP e abra o NXFormat32.app. Consulte o README para requisitos, limitações e instruções de uso.
+### O que está incluído
+
+- Detecção automática de mídias removíveis compatíveis.
+- Formatação rápida de uma partição FAT ou exFAT existente em FAT32, inclusive em cartões acima de 32 GB.
+- Clusters de 32 KiB (padrão) e 64 KiB, com orientações no botão **[?]**.
+- Confirmação de apagamento com nome, capacidade e identificador do destino.
+
+### Downloads
+
+| Sistema | Arquivo |
+|---|---|
+| Windows 11 x64 | [NXFormat32-win-x64.exe](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-win-x64.exe) |
+| Windows 11 ARM64 | [NXFormat32-win-arm64.exe](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-win-arm64.exe) |
+| macOS 14+ Apple Silicon | [NXFormat32-osx-arm64.zip](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-osx-arm64.zip) |
+| macOS 14+ Intel | [NXFormat32-osx-x64.zip](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-osx-x64.zip) |
+
+[SHA256SUMS.txt](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/SHA256SUMS.txt) contém os hashes dos quatro downloads.
+
+### Uso rápido
+
+1. Faça backup do microSD e insira-o em um leitor.
+2. Execute o EXE no Windows ou extraia o ZIP e abra o NXFormat32.app no macOS.
+3. Selecione o cartão, clique em **FORMAT** e confira o tamanho do cluster e a unidade no aviso.
+4. Autorize e confirme somente se o destino estiver correto. **Todos os dados da partição serão apagados. A operação é irreversível.**
+5. Aguarde a conclusão e ejete o cartão pelo sistema.
+
+### Compatibilidade e validação
+
+A versão preserva a tabela de partições e requer uma única partição de dados FAT ou exFAT. No Windows, a partição precisa ter uma letra. O FAT32 permite arquivos de até 4 GiB menos 1 byte. Os binários Windows são distribuídos sem assinatura comercial, e os aplicativos macOS recebem assinatura ad hoc, sem notarização.
+
+Os testes automatizados exercitam as estruturas do FAT32 com volumes simulados de até 2 TB. A gravação física e o reconhecimento em um Switch ainda não foram validados.
+
+[Instruções completas, requisitos e solução de problemas](https://github.com/CarlosHOliver/NXFormat32/blob/v1.0.0/README.md)

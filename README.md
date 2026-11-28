@@ -4,16 +4,28 @@ Formatador portátil de cartões microSD em FAT32 para o Nintendo Switch. O NXFo
 
 ## Downloads
 
-Os arquivos da versão 1.0.0 serão publicados na página de releases após a aprovação do projeto. [GitHub Releases](https://github.com/CarlosHOliver/NXFormat32/releases)
+Baixe o arquivo da versão **1.0.0** que corresponde ao seu sistema. [Notas da versão e todos os downloads](https://github.com/CarlosHOliver/NXFormat32/releases/tag/v1.0.0)
 
 | Sistema | Arquivo |
 |---|---|
-| Windows x64 | `NXFormat32-win-x64.exe` |
-| Windows ARM64 | `NXFormat32-win-arm64.exe` |
-| macOS Apple Silicon | `NXFormat32-osx-arm64.zip` |
-| macOS Intel | `NXFormat32-osx-x64.zip` |
+| Windows x64 | [Baixar NXFormat32-win-x64.exe](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-win-x64.exe) |
+| Windows ARM64 | [Baixar NXFormat32-win-arm64.exe](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-win-arm64.exe) |
+| macOS Apple Silicon | [Baixar NXFormat32-osx-arm64.zip](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-osx-arm64.zip) |
+| macOS Intel | [Baixar NXFormat32-osx-x64.zip](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/NXFormat32-osx-x64.zip) |
 
-O Windows usa um único EXE. No macOS, extraia o ZIP para obter o `NXFormat32.app`. Cada versão inclui o runtime do .NET. Os arquivos da release incluem um manifesto SHA-256.
+O Windows usa um único EXE. No macOS, extraia o ZIP para obter o `NXFormat32.app`. Cada versão inclui o runtime do .NET. No Windows, confira a arquitetura em **Configurações > Sistema > Sobre > Tipo de sistema**. No Mac, consulte **menu Apple > Sobre Este Mac** e verifique o chip ou processador.
+
+### Verificar o download
+
+Compare o SHA-256 calculado com a linha do mesmo arquivo no [SHA256SUMS.txt](https://github.com/CarlosHOliver/NXFormat32/releases/download/v1.0.0/SHA256SUMS.txt).
+
+```powershell
+Get-FileHash .\NXFormat32-win-x64.exe -Algorithm SHA256
+```
+
+```sh
+shasum -a 256 NXFormat32-osx-arm64.zip
+```
 
 ## Como usar
 
@@ -42,6 +54,15 @@ A Nintendo descreve as famílias de cartões aceitas no Switch original. O Switc
 - Se a formatação falhar por uso da unidade, feche janelas e programas que acessam o cartão e tente de novo. Se ele não aparecer, verifique a trava do adaptador e se o sistema operacional reconhece a partição.
 - Os builds do projeto não têm assinatura comercial do Windows nem notarização da Apple. A distribuição macOS usa assinatura local (ad hoc). O sistema pode pedir confirmação extra para abrir o aplicativo.
 
+## Solução de problemas
+
+| Sintoma | O que conferir |
+|---|---|
+| O cartão não aparece | Confira se o sistema monta o cartão, se a trava do adaptador está liberada e se existe uma única partição de dados FAT ou exFAT. No Windows, confira a letra da unidade. |
+| O cartão aparece, mas o app não consegue formatar | Feche o Explorador ou Finder e os outros programas que estejam usando a unidade. Verifique se a autorização administrativa foi concedida. |
+| O Switch não reconhece o cartão | Confirme o FAT32 no computador e verifique se o cartão é compatível com o modelo do Switch. Se foi usado 64 KiB, faça backup antes de tentar novamente com 32 KiB. O app preserva a tabela de partições existente. |
+| O macOS bloqueia a abertura | Se você conferiu a origem e o SHA-256 do arquivo, procure o aviso do NXFormat32 em **Ajustes do Sistema > Privacidade e Segurança**. A opção para abrir depende das políticas do Mac. |
+
 ## Compilar e verificar
 
 Instale o SDK do .NET 10 e execute na raiz do repositório.
@@ -54,7 +75,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 Substitua `win-x64` por `win-arm64`, `osx-arm64` ou `osx-x64` para produzir o binário de outra arquitetura. O workflow do GitHub Actions executa o teste de metadados FAT32, gera os pacotes macOS e prepara os quatro arquivos. A tag `v1.0.0` aciona a publicação da release.
 
-O teste automatizado trabalha com metadados simulados e verifica setores lógicos de 512 e 4096 bytes, clusters de 32 e 64 KiB, cópias de segurança e limites de escrita. Para validar o fluxo físico antes de publicar, use um cartão descartável: cancele a primeira confirmação e verifique que os arquivos continuam presentes, formate um cartão acima de 32 GB e confirme o FAT32 e o tamanho de cluster após reinserir o cartão no leitor. Em seguida, verifique o reconhecimento no Switch. Repita no Windows e no macOS.
+O teste automatizado trabalha com metadados simulados e verifica setores lógicos de 512 e 4096 bytes, clusters de 32 e 64 KiB, cópias de segurança e limites de escrita. Para testar o fluxo físico, use um cartão descartável: cancele a primeira confirmação e verifique que os arquivos continuam presentes, formate um cartão acima de 32 GB e confirme o FAT32 e o tamanho de cluster após reinserir o cartão no leitor. Em seguida, verifique o reconhecimento no Switch. Repita no Windows e no macOS.
 
 ## Créditos e licença
 
